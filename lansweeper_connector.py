@@ -917,7 +917,7 @@ class LansweeperConnector(BaseConnector):
             "hunt_mac": self._handle_hunt_mac,
         }
 
-        if action in action_mapping.keys():
+        if action in action_mapping:
             action_function = action_mapping[action]
             ret_val = action_function(param)
 
