@@ -109,22 +109,30 @@ class LansweeperConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return (
-                        action_result.set_status(phantom.APP_ERROR, LANSWEEPER_VALID_INT_MSG.format(param=key)),
+                        action_result.set_status(
+                            phantom.APP_ERROR, LANSWEEPER_VALID_INT_MSG.format(param=key)
+                        ),
                         None,
                     )
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, LANSWEEPER_VALID_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, LANSWEEPER_VALID_INT_MSG.format(param=key)
+                ), None
 
             # Negative value validation
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, LANSWEEPER_NON_NEG_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, LANSWEEPER_NON_NEG_INT_MSG.format(param=key)
+                ), None
 
             # Zero value validation
             if not allow_zero and parameter == 0:
                 return (
-                    action_result.set_status(phantom.APP_ERROR, LANSWEEPER_NON_NEG_NON_ZERO_INT_MSG.format(param=key)),
+                    action_result.set_status(
+                        phantom.APP_ERROR, LANSWEEPER_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                    ),
                     None,
                 )
 
@@ -172,7 +180,9 @@ class LansweeperConnector(BaseConnector):
         """
         fields_list = [value.strip() for value in field.split(",") if value.strip()]
         if not fields_list:
-            return action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_FIELDS.format(key=key)), None
+            return action_result.set_status(
+                phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_FIELDS.format(key=key)
+            ), None
         return phantom.APP_SUCCESS, fields_list
 
     def _process_empty_response(self, response, action_result):
@@ -187,7 +197,9 @@ class LansweeperConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_EMPTY_RESPONSE.format(code=response.status_code)),
+            action_result.set_status(
+                phantom.APP_ERROR, LANSWEEPER_ERR_EMPTY_RESPONSE.format(code=response.status_code)
+            ),
             None,
         )
 
@@ -236,16 +248,23 @@ class LansweeperConnector(BaseConnector):
         except Exception as e:
             error_msg = self._get_error_message_from_exception(e)
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_msg)),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    LANSWEEPER_ERR_UNABLE_TO_PARSE_JSON_RESPONSE.format(error=error_msg),
+                ),
                 None,
             )
 
         errors = resp_json.get("errors", [])
         if errors and isinstance(errors, list):
             try:
-                error_msg = ". ".join([error.get("message") for error in errors if error.get("message")])
+                error_msg = ". ".join(
+                    [error.get("message") for error in errors if error.get("message")]
+                )
                 if error_msg:
-                    message = f"Error from server. Status Code: {status_code}. Error Details: {error_msg}"
+                    message = (
+                        f"Error from server. Status Code: {status_code}. Error Details: {error_msg}"
+                    )
                     return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
             except Exception:
                 pass
@@ -255,7 +274,9 @@ class LansweeperConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         if resp_json.get("name") and resp_json.get("message"):
-            message = "Error from server. Error Code: {}. Error Message: {}".format(resp_json["name"], resp_json["message"])
+            message = "Error from server. Error Code: {}. Error Message: {}".format(
+                resp_json["name"], resp_json["message"]
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
         # You should process the error returned in the json
@@ -317,7 +338,9 @@ class LansweeperConnector(BaseConnector):
             for site in authorized_sites:
                 authorized_sites_dict[site["id"]] = site["name"]
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_PROCESSING_AUTH_SITE_RESPONSE)
+            return action_result.set_status(
+                phantom.APP_ERROR, LANSWEEPER_ERR_PROCESSING_AUTH_SITE_RESPONSE
+            )
 
         self._state[LANSWEEPER_AUTH_SITES_STRING] = authorized_sites_dict
 
@@ -336,7 +359,17 @@ class LansweeperConnector(BaseConnector):
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
-    def _make_rest_call(self, url, action_result, headers=None, params=None, data=None, json=None, method="get", verify=True):
+    def _make_rest_call(
+        self,
+        url,
+        action_result,
+        headers=None,
+        params=None,
+        data=None,
+        json=None,
+        method="get",
+        verify=True,
+    ):
         """
         Make the REST call to the app.
 
@@ -358,20 +391,36 @@ class LansweeperConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         try:
-            r = request_func(url, verify=verify, data=data, json=json, headers=headers, params=params, timeout=60)
+            r = request_func(
+                url, verify=verify, data=data, json=json, headers=headers, params=params, timeout=60
+            )
         except requests.exceptions.InvalidURL as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_URL.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_URL.format(url=url)
+                ),
+                resp_json,
+            )
         except requests.exceptions.InvalidSchema as e:
             self.debug_print(self._get_error_message_from_exception(e))
-            return RetVal(action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_SCHEMA.format(url=url)), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_SCHEMA.format(url=url)
+                ),
+                resp_json,
+            )
         except Exception as e:
             error_msg = self._get_error_message_from_exception(e)
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_CONNECTING_TO_SERVER.format(error=error_msg)),
+                action_result.set_status(
+                    phantom.APP_ERROR, LANSWEEPER_ERR_CONNECTING_TO_SERVER.format(error=error_msg)
+                ),
                 resp_json,
             )
 
@@ -417,7 +466,10 @@ class LansweeperConnector(BaseConnector):
         }"""
 
         ret_val, response = self._make_rest_call(
-            action_result=action_result, url=LANSWEEPER_QUERY_ENDPOINT, json={"query": query}, method="post"
+            action_result=action_result,
+            url=LANSWEEPER_QUERY_ENDPOINT,
+            json={"query": query},
+            method="post",
         )
         if phantom.is_fail(ret_val):
             self._state.pop(LANSWEEPER_AUTH_SITES_STRING, None)
@@ -456,12 +508,17 @@ class LansweeperConnector(BaseConnector):
         while True:
             # Make rest call
             ret_val, response = self._make_rest_call(
-                action_result=action_result, url=LANSWEEPER_QUERY_ENDPOINT, json={"query": query, "variables": variables}, method="post"
+                action_result=action_result,
+                url=LANSWEEPER_QUERY_ENDPOINT,
+                json={"query": query, "variables": variables},
+                method="post",
             )
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), []
 
-            items = response.get("data", {}).get("site", {}).get("assetResources", {}).get("items", [])
+            items = (
+                response.get("data", {}).get("site", {}).get("assetResources", {}).get("items", [])
+            )
             # No more items to be fetched. Hence, exit the paginator.
             if not items:
                 break
@@ -478,7 +535,13 @@ class LansweeperConnector(BaseConnector):
                 break
 
             # If cursor for next page is not available, exit the paginator.
-            cursor = response.get("data", {}).get("site", {}).get("assetResources", {}).get("pagination", {}).get("next")
+            cursor = (
+                response.get("data", {})
+                .get("site", {})
+                .get("assetResources", {})
+                .get("pagination", {})
+                .get("next")
+            )
             if not cursor:
                 break
 
@@ -506,7 +569,9 @@ class LansweeperConnector(BaseConnector):
         sites = {}
         if not self._authorized_sites:
             return (
-                action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_NO_AUTHORIZED_SITES_FOUND),
+                action_result.set_status(
+                    phantom.APP_ERROR, LANSWEEPER_ERR_NO_AUTHORIZED_SITES_FOUND
+                ),
                 sites,
                 authorized_site_ids,
                 unauthorized_site_ids,
@@ -516,7 +581,9 @@ class LansweeperConnector(BaseConnector):
             sites = self._authorized_sites
             authorized_site_ids.extend(list(self._authorized_sites.keys()))
         else:
-            ret_val, site_id_list = self._filter_comma_seperated_fields(action_result, site_id, "site_id")
+            ret_val, site_id_list = self._filter_comma_seperated_fields(
+                action_result, site_id, "site_id"
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status(), sites, authorized_site_ids, unauthorized_site_ids
 
@@ -549,19 +616,25 @@ class LansweeperConnector(BaseConnector):
 
         site_ids = param.get("site_id")
         # Get sites
-        ret_val, sites, authorized_site_ids, unauthorized_site_ids = self._get_sites(action_result, site_ids)
+        ret_val, sites, authorized_site_ids, unauthorized_site_ids = self._get_sites(
+            action_result, site_ids
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # Integer validation for 'max_results_per_site' action parameter
         max_results_per_site = param.get("max_results_per_site", LANSWEEPER_DEFAULT_LIMIT)
-        ret_val, max_results_per_site = self._validate_integer(action_result, max_results_per_site, "max_results_per_site")
+        ret_val, max_results_per_site = self._validate_integer(
+            action_result, max_results_per_site, "max_results_per_site"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # Convert the comma separated IP(s) into list
         comma_separated_ips = param["ip"]
-        ret_val, ip_list = self._filter_comma_seperated_fields(action_result, comma_separated_ips, "ip")
+        ret_val, ip_list = self._filter_comma_seperated_fields(
+            action_result, comma_separated_ips, "ip"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -583,7 +656,9 @@ class LansweeperConnector(BaseConnector):
 
         # If all IP(s) are invalid, exit the code
         if not ip_condition_string:
-            return action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_FIELDS.format(key="ip"))
+            return action_result.set_status(
+                phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_FIELDS.format(key="ip")
+            )
 
         # Remove the comma from the last condition
         ip_condition_string = ip_condition_string.rstrip(",")
@@ -630,7 +705,12 @@ class LansweeperConnector(BaseConnector):
                 }}
             }}"""
 
-            variables = {"pagination": {"limit": min(max_results_per_site, LANSWEEPER_DEFAULT_PAGE_LIMIT), "page": "FIRST"}}
+            variables = {
+                "pagination": {
+                    "limit": min(max_results_per_site, LANSWEEPER_DEFAULT_PAGE_LIMIT),
+                    "page": "FIRST",
+                }
+            }
 
             # make rest call
             ret_val, items = self._paginator(
@@ -659,10 +739,14 @@ class LansweeperConnector(BaseConnector):
             }
         )
         if total_items == 0:
-            return action_result.set_status(phantom.APP_SUCCESS, "No assets found for the given IP address")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "No assets found for the given IP address"
+            )
 
         message = f"Total assets: {total_items}, Total sites: {len(authorized_site_ids) + len(unauthorized_site_ids)}."
-        message += " Please refer to the summary in the action result dictionary for more information."
+        message += (
+            " Please refer to the summary in the action result dictionary for more information."
+        )
 
         return action_result.set_status(phantom.APP_SUCCESS, message)
 
@@ -677,19 +761,25 @@ class LansweeperConnector(BaseConnector):
 
         site_ids = param.get("site_id")
         # Get sites
-        ret_val, sites, authorized_site_ids, unauthorized_site_ids = self._get_sites(action_result, site_ids)
+        ret_val, sites, authorized_site_ids, unauthorized_site_ids = self._get_sites(
+            action_result, site_ids
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # Integer validation for 'max_results_per_site' action parameter
         max_results_per_site = param.get("max_results_per_site", LANSWEEPER_DEFAULT_LIMIT)
-        ret_val, max_results_per_site = self._validate_integer(action_result, max_results_per_site, "max_results_per_site")
+        ret_val, max_results_per_site = self._validate_integer(
+            action_result, max_results_per_site, "max_results_per_site"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # Convert the comma separated MAC(s) into list
         comma_separated_macs = param["mac"]
-        ret_val, mac_list = self._filter_comma_seperated_fields(action_result, comma_separated_macs, "mac")
+        ret_val, mac_list = self._filter_comma_seperated_fields(
+            action_result, comma_separated_macs, "mac"
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -711,7 +801,9 @@ class LansweeperConnector(BaseConnector):
 
         # If all MAC(s) are invalid, exit the code
         if not mac_condition_string:
-            return action_result.set_status(phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_FIELDS.format(key="mac"))
+            return action_result.set_status(
+                phantom.APP_ERROR, LANSWEEPER_ERR_INVALID_FIELDS.format(key="mac")
+            )
 
         # Remove the comma from the last condition
         mac_condition_string = mac_condition_string.rstrip(",")
@@ -759,7 +851,12 @@ class LansweeperConnector(BaseConnector):
                 }}
             }}"""
 
-            variables = {"pagination": {"limit": min(max_results_per_site, LANSWEEPER_DEFAULT_PAGE_LIMIT), "page": "FIRST"}}
+            variables = {
+                "pagination": {
+                    "limit": min(max_results_per_site, LANSWEEPER_DEFAULT_PAGE_LIMIT),
+                    "page": "FIRST",
+                }
+            }
 
             # make rest call
             ret_val, items = self._paginator(
@@ -788,10 +885,14 @@ class LansweeperConnector(BaseConnector):
             }
         )
         if total_items == 0:
-            return action_result.set_status(phantom.APP_SUCCESS, "No assets found for the given MAC address")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "No assets found for the given MAC address"
+            )
 
         message = f"Total assets: {total_items}, Total sites: {len(authorized_site_ids) + len(unauthorized_site_ids)}."
-        message += " Please refer to the summary in the action result dictionary for more information."
+        message += (
+            " Please refer to the summary in the action result dictionary for more information."
+        )
 
         return action_result.set_status(phantom.APP_SUCCESS, message)
 
@@ -853,7 +954,9 @@ class LansweeperConnector(BaseConnector):
         # Initialize headers
         self._headers = {
             "Content-Type": "application/json",
-            "Authorization": LANSWEEPER_AUTHORIZATION_HEADER.format(identity_code=self._identity_code),
+            "Authorization": LANSWEEPER_AUTHORIZATION_HEADER.format(
+                identity_code=self._identity_code
+            ),
         }
 
         return phantom.APP_SUCCESS
@@ -918,7 +1021,8 @@ def main():
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=False, data=data, headers=headers, timeout=60)  # nosemgrep
+            # nosemgrep: python.requests.security.disabled-cert-validation.disabled-cert-validation
+            r2 = requests.post(login_url, verify=False, data=data, headers=headers, timeout=60)
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
