@@ -4,7 +4,7 @@ Publisher: Lansweeper <br>
 Connector Version: 1.1.1 <br>
 Product Vendor: Lansweeper <br>
 Product Name: Lansweeper <br>
-Minimum Product Version: 5.0.0
+Minimum Product Version: 7.0.0
 
 This app integrates with Lansweeper to perform investigative actions
 
