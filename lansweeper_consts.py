@@ -1,4 +1,4 @@
-# File: lansweeper_consts.py
+# This source file is lansweeper_consts.py.
 #
 # Copyright (c) Lansweeper, 2022-2026
 #

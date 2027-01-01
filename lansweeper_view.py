@@ -1,4 +1,4 @@
-# File: lansweeper_view.py
+# This source file is lansweeper_view.py.
 #
 # Copyright (c) Lansweeper, 2022-2026
 #
